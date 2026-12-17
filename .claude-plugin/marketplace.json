@@ -1,0 +1,24 @@
+{
+  "name": "exportdefault-open",
+  "description": "Open-source skills from exportdefault for Claude Code.",
+  "owner": {
+    "name": "exportdefault",
+    "url": "https://github.com/exportdefau-lt"
+  },
+  "plugins": [
+    {
+      "name": "exportdefault-open",
+      "source": "./",
+      "displayName": "exportdefault open skills",
+      "description": "Write copy that says it once, build in verified slices, plan architecture, design interfaces, set up MCP servers.",
+      "category": "development",
+      "tags": [
+        "writing",
+        "workflow",
+        "architecture",
+        "design",
+        "mcp"
+      ]
+    }
+  ]
+}

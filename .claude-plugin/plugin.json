@@ -1,0 +1,22 @@
+{
+  "name": "exportdefault-open",
+  "displayName": "exportdefault open skills",
+  "version": "0.1.0",
+  "description": "Write copy that says it once, build in verified slices, plan architecture, design interfaces, set up MCP servers.",
+  "author": {
+    "name": "exportdefault",
+    "url": "https://github.com/exportdefau-lt"
+  },
+  "homepage": "https://github.com/exportdefau-lt/public.ai.exportdefau.lt",
+  "repository": "https://github.com/exportdefau-lt/public.ai.exportdefau.lt",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "tdd",
+    "architecture",
+    "design",
+    "design-system",
+    "mcp",
+    "oauth"
+  ]
+}
