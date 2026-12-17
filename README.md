@@ -2,7 +2,7 @@
 
 Skills for [Claude Code](https://code.claude.com).
 
-These are the skills I use on my own projects, with my own interpretation. Take them as a direction, not a standard.
+These are the skills I use on my own projects, with my own interpretation. Take them as a direction, not a standard: fork the repo or write your own version with what you learn.
 
 The examples in `say-it-once` won't always give you what you expect. They point away from sloppy taglines and from instructions that are obvious, unnecessary or already said by the interface, like a line under a button that repeats the button.
 
