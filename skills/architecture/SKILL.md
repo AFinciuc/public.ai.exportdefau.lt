@@ -1,6 +1,10 @@
 ---
 name: architecture
-description: Lay out a project's architecture on a board before it is built: the stack, the data model, the main flows, how it runs and deploys, and sample code for the key pieces in the stack's own conventions. Use when starting a project or a large feature, when choosing a stack or hosting, when the user asks how something should be built or to put the architecture on a board or in a doc, or when a feature adds AI, background work or outside integrations.
+description: >-
+  Lay out a project's architecture on a board before it is built: stack, data
+  model, flows, deploy and sample code. Use when starting a project or a large
+  feature, when choosing a stack or hosting, or when a feature adds AI,
+  background work or outside integrations.
 ---
 
 # Architecture

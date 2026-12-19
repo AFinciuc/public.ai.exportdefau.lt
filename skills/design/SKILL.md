@@ -1,6 +1,9 @@
 ---
 name: design
-description: Design, redesign or review a site, app screen or internal tool by the project's type. Grills the brief, brainstorms directions, designs on a canvas the user approves before any code, then reviews critically. Use when asked to design something, make it look better or less AI-made, build interface code from a design, or review a design.
+description: >-
+  Design, redesign or review a site, app screen or internal tool, on a canvas
+  before any code. Use when asked to design something, make it look better or
+  less AI-made, build interface code from a design, or review a design.
 ---
 
 # Design

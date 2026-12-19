@@ -1,13 +1,10 @@
 ---
 name: say-it-once
 description: >-
-  Write and edit text that says each thing once, with nothing added that the
-  reader doesn't need. Use whenever you write or review words someone will read:
-  website and app copy, headings, cards, case studies, pricing, FAQs, buttons,
-  errors, empty states, forms, emails, proposals, posts, docs, PR descriptions
-  and replies in chat. Also use when asked to tighten copy, make it less
-  AI-sounding, "less sloppy", more direct, or to write in a language other than
-  English, even if the user never mentions tone of voice.
+  Write and edit text that says each thing once. Use whenever you write or
+  review words someone will read (site and app copy, microcopy, sales text,
+  docs, PR descriptions, replies), when asked to tighten copy or make it less
+  AI-sounding, or when writing in another language.
 ---
 
 # Say it once

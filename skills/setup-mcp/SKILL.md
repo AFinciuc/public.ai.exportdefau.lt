@@ -1,6 +1,11 @@
 ---
 name: setup-mcp
-description: Add or clean up an app's remote MCP server so agents pick the right tool on the first try, spend few tokens and only see tools they may call. OAuth is always required. Covers measuring tools/list, the tool tree, per-caller scoping, annotations, strict schemas, response caps, the connection table with revoke, and an integration test. Examples for Better Auth (Next.js) and Laravel with Passport. Use when an app gets an MCP server, when an existing MCP needs an audit or cleanup, or when the user asks which tools an agent should get.
+description: >-
+  Add or audit an app's remote MCP server: OAuth, the tool tree, per-caller
+  scoping, annotations, strict schemas and an integration test, with examples
+  for Better Auth (Next.js) and Laravel with Passport. Use when an app gets an
+  MCP server, when an existing one needs an audit or cleanup, or when deciding
+  which tools an agent should get.
 ---
 
 # Set up an MCP server

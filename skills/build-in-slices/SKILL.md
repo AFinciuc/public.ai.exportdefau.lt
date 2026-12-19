@@ -1,10 +1,9 @@
 ---
 name: build-in-slices
-description: |
-  Build-phase discipline: implement in thin vertical slices, verify each slice with the
-  repo's own test/build commands, commit, then take the next slice. Bug fixes start with
-  a failing reproduction test. Use when implementing any feature or bug fix that touches
-  more than one file, or when about to write a lot of code before running anything.
+description: >-
+  Build in thin vertical slices, each verified with the repo's own commands and
+  committed before the next. Use when implementing a feature or bug fix that
+  touches more than one file, or before writing a lot of code without running it.
 ---
 
 # Build in slices

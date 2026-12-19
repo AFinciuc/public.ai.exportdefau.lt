@@ -1,6 +1,9 @@
 ---
 name: base-design
-description: Set up or refresh a project's design foundation. Classifies its type, grills the brand and its sources, predicts design tokens from them, and creates the project's design system in the repo, linked from CLAUDE.md or the README, or brings a stale one back in line with the code. Use when a project with an interface has no design system yet, when its design system no longer matches the site or app, when the design skill asks for one, or when a brand changes.
+description: >-
+  Create or refresh a project's design system: type, audience, brand and design
+  tokens. Use when a project with an interface has no design system, when its
+  design system no longer matches the code, or when a brand changes.
 ---
 
 # Base design
