@@ -5,9 +5,16 @@ description: Add or clean up an app's remote MCP server so agents pick the right
 
 # Set up an MCP server
 
-These are opinionated defaults; each requirement is deliberate, so deviate knowingly.
-
 The server lives inside the app, on one HTTP route, behind the app's own OAuth. Stack code: [Better Auth](references/better-auth.md), [Laravel with Passport](references/laravel-passport.md). The test: [references/test.md](references/test.md).
+
+## Steps
+
+1. **Measure.** For an existing server, run the audit in [references/test.md](references/test.md) and keep the numbers. With call logs, rank tools by use, error rate and retries over 30 days. For a new server, list the app's main workflows and map the smallest tool set that covers them.
+2. **Propose the tree.** Tools grouped by toolset, each marked read or write, with what was merged, renamed or dropped. Show the audit and the tree to the user before writing code.
+3. **OAuth and connections.** Follow the stack's reference: auth plugin or Passport, the route, the consent screen that names the connection, the connections table, revoke.
+4. **Tools.** Build them by the requirements, one toolset per slice (`exportdefault-open:build-in-slices`).
+5. **Test.** The integration test in [references/test.md](references/test.md) fails first for each new tool, then passes.
+6. **Numbers.** Print the audit again and report before and after.
 
 ## Requirements
 
@@ -17,39 +24,39 @@ The server lives inside the app, on one HTTP route, behind the app's own OAuth. 
 
 **Recorded.** Every successful write is logged under the connection's name, with its input.
 
-### 1. Count and grouping
+### Count and grouping
 
 - Under 25 tools by default; `tools/list` under 6k tokens.
 - Collapse a cluster into one tool with optional fields or a mode flag instead of one tool per endpoint.
 - No setup or init tools: the server does that itself.
 - Keep separate jobs apart: reads from writes, a structured lookup from a search.
 
-### 2. Per-caller scoping
+### Per-caller scoping
 
 - Hide tools for features that are off (no storage configured: no upload fields).
 - Filter by what the caller's token and role may call.
 - Opt-in narrowing on the URL: `?read_only=true` and `?toolsets=a,b`.
 - Generate the server `instructions` from the tools that are shown, so they never name a hidden one.
 
-### 3. Annotations
+### Annotations
 
 - `readOnlyHint`, `destructiveHint` and `openWorldHint` on every tool, set accurately.
 - A tool reads or writes, never both, so clients can auto-approve reads.
 - `destructiveHint: true` only on deletes, drops, overwrites and actions that are hard to undo.
 - `openWorldHint: true` only when the tool reaches outside the app (sends mail, calls an API).
 
-### 4. Schemas and input
+### Schemas and input
 
 - Every `inputSchema` is a flat, strict object: no root `anyOf`/`oneOf`, no fields leaked from a sibling mode.
 - Unknown keys are rejected before anything touches the database.
 - No secrets in arguments.
 
-### 5. Names and descriptions
+### Names and descriptions
 
 - `verb_noun`: `list_invoices`, `get_client`, `create_expense`. Not `invoices_list`.
 - Descriptions under 250 characters: what it does, when to pick it over its nearest sibling, any default that isn't obvious. Nothing the schema already says.
 
-### 6. Responses
+### Responses
 
 - No internal metadata, tokens or null fields.
 - List tools take `limit` (default 50) and `offset`.
@@ -99,15 +106,6 @@ Any of these in an existing server: fix it before adding tools.
 - Adding tools without measuring `tools/list` before and after.
 - Tests that call tool functions directly instead of through an MCP client, so schemas, filtering and annotations are never tested.
 - Writes that aren't logged, so a bad agent run can't be traced or undone.
-
-## Steps
-
-1. **Measure.** For an existing server, run the audit in [references/test.md](references/test.md) and keep the numbers. With call logs, rank tools by use, error rate and retries over 30 days. For a new server, list the app's main workflows and map the smallest tool set that covers them.
-2. **Propose the tree.** Tools grouped by toolset, each marked read or write, with what was merged, renamed or dropped. Show the audit and the tree to the user before writing code.
-3. **OAuth and connections.** Follow the stack's reference: auth plugin or Passport, the route, the consent screen that names the connection, the connections table, revoke.
-4. **Tools.** Build them by the requirements, one toolset per slice (`exportdefault-open:build-in-slices`).
-5. **Test.** The integration test in [references/test.md](references/test.md) fails first for each new tool, then passes.
-6. **Numbers.** Print the audit again and report before and after.
 
 ## Done
 

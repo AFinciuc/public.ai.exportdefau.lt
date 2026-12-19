@@ -44,7 +44,6 @@ These are the corrections that come up again and again in copy review. Check eve
 |---|---|---|
 | Restating | Hero headline, then a paragraph repeating it | Cut the paragraph |
 | UI narration | "Follow the steps below." | Cut |
-| Reassurance tail | "No strings attached." under a button | Cut |
 | "X, not Y" | "Built like a product, not a project." | Just say X. One per page at most |
 | Slogan headings | "Presentation that works as well as it looks" | Name the subject: "Timesheets, out of Excel" |
 | Eyebrows, numbered labels | "HOW WE WORK" over a heading, "01 / 04" | Cut. Order is the list's job |

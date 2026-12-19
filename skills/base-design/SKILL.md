@@ -5,7 +5,7 @@ description: Set up or refresh a project's design foundation. Classifies its typ
 
 # Base design
 
-One job: give a project a **design system** that every later design builds on. Designing pages is `exportdefault-open:design`; this skill only lays the foundation.
+One job: give a project a **design system** that every later design builds on. Designing pages is `exportdefault-open:design`.
 
 ## 1. Classify
 
@@ -35,7 +35,7 @@ One exists: read its README and `tokens.json`, and compare them with the current
 
 ## 3. Grill the brand
 
-Use a grilling skill if installed; otherwise ask in rounds yourself, each question numbered with a recommended answer. The frontier covers:
+Call the `grilling` skill when installed; otherwise ask in rounds, each question numbered with a recommended answer. The frontier covers:
 
 - **Sources:** logo files, a brand guide or PDF, the current site or code, photos of the premises or product, signage.
 - **The client's words:** what they asked for and against ("rugged, not SaaS", "the logo blue clearly present").
@@ -54,10 +54,14 @@ Refresh: revise the existing design system file by file, never as a new copy. Ne
 
 The README holds this project's choices only, from [assets/README.template.md](assets/README.template.md): the type, the audience, the brand, the overrides of type defaults, the client's wishes. The general rules stay in the `design` skill.
 
+Done when every token in the approved table is in `tokens.json` with a `usage` note.
+
 ## 6. Connect it
 
 - Link the design system from `CLAUDE.md` or the README.
 - The repo has interface code: generate its CSS variables or Tailwind theme from `tokens.json`, one variable per token, and point the components at them.
+
+Done when the components read only tokens, and the link is in `CLAUDE.md` or the README.
 
 ## 7. Report
 

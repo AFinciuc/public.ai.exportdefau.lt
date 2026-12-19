@@ -16,7 +16,6 @@ Copy problems are often structure problems. Before rewriting a sentence, ask whe
 
 ## Don't overwhelm
 
-- One question at a time; three options at most per step.
 - A calculator asks the fewest things that change the answer: what kind of thing, then up to three extras that fit it. Not nine tiles.
 - Phone menus: the main pages plus their direct children, with the main action pinned in view.
 

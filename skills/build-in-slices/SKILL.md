@@ -7,9 +7,9 @@ description: |
   more than one file, or when about to write a lot of code before running anything.
 ---
 
-# Build in slices
+<!-- Distilled from addyosmani/agent-skills (https://github.com/addyosmani/agent-skills, MIT), mostly incremental-implementation and test-driven-development, cut down to a short loop. -->
 
-Distilled from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT), mostly `incremental-implementation` and `test-driven-development`, cut down to a short loop.
+# Build in slices
 
 Don't write the whole feature and test at the end. A bug in slice 1 makes slices 2–5 wrong, and in 500 changed lines you won't find it.
 
@@ -46,11 +46,6 @@ Vertical beats horizontal: one working path through the stack per slice ("create
 ## Red flags
 
 - 100+ lines written without running anything
-- "I'll test it all at the end"
-- Build or tests broken between slices
-- A fix without a reproduction test that failed first
-- The diff touches files the request never mentioned
-- An abstraction before the third use case
 
 ## Done
 

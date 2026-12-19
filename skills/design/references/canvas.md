@@ -4,7 +4,7 @@ The canvas is Figma, an HTML prototype or any tool that shows the design before 
 
 ## Process
 
-- **Canvas first, then code.** The canvas is the design source. After a change lands in code, update the canvas to match in the same task.
+- **Canvas first, then code.** The canvas is the design source.
 - **A Brief artboard** holds the sitemap, the proposition and the design language agreed in grilling.
 - **Alternatives get their own artboards** (a Compare board, "Home v2"); the approved artboard stays as it is until the user picks.
 - **Forced-dark copies** of key pages (HomeDark, PricingDark) make the dark theme reviewable side by side.

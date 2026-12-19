@@ -5,11 +5,13 @@ description: Design, redesign or review a site, app screen or internal tool by t
 
 # Design
 
-Every design starts from the project's **type** and its **design system**, gets challenged, is shown on a **canvas** before it is built, and gets reviewed critically after. The rules live in `references/`; the project's own choices live in its design system.
+The rules live in `references/`; the project's own choices live in its design system.
+
+A small change or a build from an approved canvas: steps 1 and 5. A review: steps 1 and 6.
 
 ## 1. Know the project
 
-- Read the `Type:` line in the project's `CLAUDE.md` or README (Website, Web app or Internal tool, with a variant). Missing: infer it from the routes and the plan, confirm it in one question, and add the line.
+- Read the `Type:` line in the project's `CLAUDE.md` or README. Missing: infer it from the routes and the plan, confirm it in one question, and add the line with one of the values in step 1 of `exportdefault-open:base-design`.
 - Find the design system: it lives in the repo (`docs/design-system`, `DESIGN.md`) or is linked from `CLAUDE.md` or the README. If the type has an interface and there is no design system, or it disagrees with the current code, run `exportdefault-open:base-design` first (it creates or refreshes one), then continue here.
 - Read, in this order, each later one winning where it says so:
   1. [references/core.md](references/core.md)
@@ -22,9 +24,9 @@ Done when you can name the type, the audience from the design system README, the
 
 ## 2. Grill the brief
 
-Use a grilling skill if installed; otherwise ask in rounds yourself, each question numbered with a recommended answer. The frontier covers: which of the README's audiences this page or screen serves (a new one goes into the README), the one job of this page or screen, the real content and proof that exist, what is out, and references the user likes (inspiration to learn from, never to copy).
+Call the `grilling` skill when installed; otherwise ask in rounds, each question numbered with a recommended answer. The frontier covers: which of the README's audiences this page or screen serves (a new one goes into the README), the one job of this page or screen, the real content and proof that exist, what is out, and references the user likes (inspiration to learn from, never to copy).
 
-Done when every topic has an answer or an explicit "decide for me". A small change to an existing design (one component, one fix) skips to step 5, and so does building from a canvas the user already approved. A review of an existing design skips to step 6.
+Done when every topic has an answer or an explicit "decide for me".
 
 ## 3. Pick a direction
 
@@ -49,6 +51,8 @@ Build real components from the design system's tokens, following the canvas, mot
 **Keep the design system current.** A change that adds or alters a token, a component or a project rule (a new colour, a radius, "no monospace", a client wish) updates the design system in the same task: `tokens.json`, the README and any generated files. The design system always describes what users see today.
 
 Copy on canvas and in code follows `exportdefault-open:say-it-once`.
+
+Done when the build matches the canvas and the design system holds every token the code uses.
 
 ## 6. Review
 

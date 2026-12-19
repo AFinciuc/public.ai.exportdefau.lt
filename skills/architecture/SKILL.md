@@ -11,15 +11,17 @@ One job: decide how a project is built, and show it where the team can read and 
 
 Read the `Type:` line and stack in `CLAUDE.md`, the plan, and the code (`codegraph_explore` when indexed). An existing codebase is the strongest source: the architecture describes it and changes only what the task needs.
 
+Done when you can name the stack, the hosting and what the code already decides.
+
 ## 2. Grill the decisions
 
-Call the Skill tool with `grilling` (not installed: ask in rounds, each question numbered with a recommended answer). Cover what the code doesn't answer:
+Call the `grilling` skill when installed; otherwise ask in rounds, each question numbered with a recommended answer. Cover what the code doesn't answer:
 
 - Who uses it, with which roles, and what each may see and do.
 - The data: where it comes from, who owns it, what must never leak.
 - What runs slowly or on a schedule, and what talks to outside systems.
 - Where it runs, who deploys it and how it is backed up.
-- Whether AI does part of the work. When it does, read [references/ai-features.md](references/ai-features.md).
+- Whether AI does part of the work. When it does, read [references/ai-features.md](references/ai-features.md), and [references/ai-features-code.md](references/ai-features-code.md) for the code shapes.
 
 Done when each board in step 3 has its answers, or an explicit "decide for me".
 
@@ -39,6 +41,8 @@ Use whatever the team reads: a whiteboard or design canvas, Mermaid diagrams in 
 
 Copy on the boards follows `exportdefault-open:say-it-once`.
 
+Done when every board in the table exists or is named as not needed.
+
 ## 4. Sample code
 
 Short examples of the pieces a developer copies from: a model and its policy, an action, a job, an endpoint or page, a test. Each one:
@@ -46,6 +50,8 @@ Short examples of the pieces a developer copies from: a model and its policy, an
 - follows the stack's own conventions and its best-known style guide (Spatie's guidelines for Laravel, the team's lint rules for TypeScript);
 - uses names from this project's domain;
 - is checked against the installed versions, not memory.
+
+Done when each key piece has one example, checked against the installed version.
 
 ## The rules
 

@@ -10,7 +10,7 @@ Read when AI writes content or does work inside the product. The general rules i
 4. **Plan big, fill small.** One strong model makes the outline (which pieces, in which order); cheaper or local models fill fields and do small interactive edits. Pick the model per step, in config, not in code.
 5. **Ground it in the client's data.** Give the model the records it may use as tool calls or context, and require every number and name in the output to come from them. Nothing is invented to fill a field.
 6. **Tools have the user's permissions.** Every tool the model can call runs as the user who started it, through the same policies as the rest of the app. A model never gets a wider key than the person.
-7. **Outside agents connect over MCP.** Expose the same tools as an MCP server with OAuth, so people work from their own agent on their own subscription. Each connection gets a name the user picks, and the activity log shows it.
+7. **Outside agents connect over MCP.** Expose the same tools as an MCP server with OAuth, so people work from their own agent on their own subscription. Each connection gets a name the user picks, and the activity log shows it. Set it up with `exportdefault-open:setup-mcp`.
 8. **Every run is recorded.** Store the prompt version, model, input references, output, tokens and cost per run. A bad result must be traceable and re-runnable.
 9. **Limits before spend.** Check a budget or credit balance before a job starts, and show what remains where the action starts.
 
