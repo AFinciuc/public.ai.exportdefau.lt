@@ -1,6 +1,6 @@
 # Before and after
 
-Corrections collected from real projects. Each pair shows what was built, why it failed, and what replaced it. A pair that starts with **The trap** comes from a project's written rules rather than a correction seen happen: the trap it guards against, and the rule. Read the section for the project's type and **Any type**; when the user corrects something that isn't here yet, add the pair under the right heading.
+Corrections collected from real projects. Each pair shows what was built, why it failed, and what replaced it. A pair that starts with **The trap** comes from a project's written rules rather than a correction seen happen: the trap it guards against, and the rule. Read the section for the project's type and **Any type**; when the user corrects something that isn't here yet, add the pair as step 6 of [SKILL.md](../SKILL.md) says.
 
 ## Any type
 

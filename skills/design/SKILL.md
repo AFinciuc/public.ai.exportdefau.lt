@@ -56,7 +56,7 @@ Work through [references/review.md](references/review.md): look, measure, read, 
 
 Done when every applicable check passes or is named as not run, and the evidence for each claim of done is shown.
 
-A correction the user made during this design that [references/examples.md](references/examples.md) doesn't hold yet goes in as a new pair: before, after, why.
+A correction the user made during this design that [references/examples.md](references/examples.md) doesn't hold yet goes in as a new pair: before, after, why. Write it under the right heading in `examples.md` when this skill runs from a checkout you commit to. When the skill's folder is inside `~/.claude/plugins/`, a plugin update overwrites `examples.md`, so write the pair to the project's `docs/design-rules.md` instead.
 
 ## 7. Report
 
