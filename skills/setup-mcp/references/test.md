@@ -11,8 +11,10 @@ Run it before changing anything and again at the end. It prints the numbers the 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 
-export async function connect(filters: Filters = { readOnly: false, toolsets: null }) {
-  const server = createMcpServer({ id: "audit", name: "audit" }, filters);
+const admin: Caller = { id: "audit", email: "audit@localhost", role: "admin" }; // a role that may use every tool
+
+export async function connect(filters: Filters = { readOnly: false, toolsets: null }, user = admin) {
+  const server = createMcpServer({ id: "audit", name: "audit", user }, filters);
   const client = new Client({ name: "audit", version: "0" });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(a), client.connect(b)]);
@@ -44,7 +46,7 @@ for (const t of tools) {
 }
 ```
 
-For Laravel, list the tools with `php artisan mcp:inspector mcp`, or post `tools/list` to the route with a test token, and run the same counts over the JSON.
+For Laravel, list the tools with `php artisan mcp:inspector mcp`, or post `tools/list` to the route with the token of a user who may use every tool, and run the same counts over the JSON.
 
 ## Integration test
 
@@ -105,14 +107,17 @@ for (const set of TOOLSETS) {
   }
 }
 
-// 5. Every successful write is logged under the connection.
-// 6. Cleanup: delete every row whose name starts with __check__.
+// 5. Per permission, with a caller who has it and one who hasn't: the tool list,
+//    the call, the rows and the fields. A deactivated caller is refused.
+
+// 6. Every successful write is logged under the connection.
+// 7. Cleanup: delete every row whose name starts with __check__.
 console.log("mcp-tools: ok");
 ```
 
 `queryCount` counts queries with the database driver's logger (Drizzle: a `logger` that increments a counter). `callWith` parses the JSON text and returns `{ error }` when `isError` is set.
 
-For Laravel, the same checks as a Pest test: `AppServer::actingAs($user)->tool(CreateInvoice::class, [...])->assertOk()`, `->assertHasErrors()` for unknown keys, and `DB::enableQueryLog()` for "before the backend". Read the tool list from the server class so a new tool without a case fails.
+For Laravel, the same checks as a Pest test: `AppServer::actingAs($user)->tool(CreateInvoice::class, [...])->assertOk()`, `->assertHasErrors()` for unknown keys, and `DB::enableQueryLog()` for "before the backend". Read the tool list from the server class so a new tool without a case fails. `actingAs()->tool()` skips the route middleware, so test a deactivated or revoked caller with a request to the route.
 
 ## Report
 

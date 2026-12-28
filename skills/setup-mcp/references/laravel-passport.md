@@ -18,6 +18,9 @@ The `User` model uses `Laravel\Passport\HasApiTokens` and implements `Laravel\Pa
 public function boot(): void
 {
     Passport::authorizationView(fn ($parameters) => view('mcp.authorize', $parameters));
+
+    // is_active and is_external are placeholders for the app's own rule
+    Gate::define('use-mcp', fn (User $user): bool => $user->is_active && ! $user->is_external);
 }
 ```
 
@@ -87,6 +90,7 @@ public function handle(Request $request, Closure $next): Response
 {
     $connection = AgentConnection::forToken($request->user()->token())->first();
     abort_unless($connection, 401); // revoked: the agent must consent again
+    abort_unless($request->user()->can('use-mcp'), 403); // inactive or external users
 
     if (! $connection->last_used_at?->gt(now()->subMinute())) {
         $connection->forceFill(['last_used_at' => now()])->saveQuietly();
@@ -127,7 +131,7 @@ public function handle(AgentConnection $connection): void
 class AppServer extends Server
 {
     protected array $tools = [
-        ListProjects::class,
+        ListInvoices::class,
         GetInvoice::class,
         CreateInvoice::class,
         DeleteDraftInvoice::class,
@@ -140,15 +144,21 @@ Write the `instructions` from the tools that will be shown, not as a fixed attri
 ## A tool
 
 ```php
-// app/Mcp/Tools/Concerns/Scoped.php — opt-in narrowing for every tool
+// app/Mcp/Tools/Concerns/Scoped.php — role check and opt-in narrowing for every tool
 trait Scoped
 {
     abstract protected function toolset(): string;
 
+    // Rules that need an argument stay in handle(): tools/list has none.
+    abstract protected function allows(User $user): bool;
+
+    // False: the tool is unlisted and can't be called.
     public function shouldRegister(Request $request): bool
     {
+        if (! $this->allows($request->user())) return false;
+
         $http = request();
-        if ($http->boolean('read_only') && ! $this->isReadOnly()) return false;
+        if ($http->boolean('read_only') && ! ($this->annotations()['readOnlyHint'] ?? false)) return false;
         $toolsets = array_filter(explode(',', (string) $http->query('toolsets')));
 
         return ! $toolsets || in_array($this->toolset(), $toolsets, true);
@@ -167,7 +177,9 @@ class CreateInvoice extends Tool
 {
     use Scoped;
 
-    protected function toolset(): string { return 'app'; }
+    protected function toolset(): string { return 'invoices'; }
+
+    protected function allows(User $user): bool { return $user->can('create', Invoice::class); }
 
     public function schema(JsonSchema $schema): array
     {
@@ -212,6 +224,43 @@ class CreateInvoice extends Tool
 ```
 
 The unknown-key check and the logging repeat in every tool: move them into a base `AppTool` once the second tool needs them.
+
+## Roles with spatie/laravel-permission
+
+```php
+// app/Models/User.php
+use HasApiTokens, HasRoles;
+
+// auth:api makes `api` the default guard, so permissions created for `web` are all denied without this.
+protected string $guard_name = 'web';
+```
+
+`AppServer::actingAs()` skips `auth:api` and passes without that line, so test permissions with a request to the route.
+
+```php
+// app/Models/Invoice.php — the app's own list page uses the same scope
+#[Scope]
+protected function visibleTo(Builder $query, User $user): void
+{
+    if (! $user->can('invoices.view_all')) $query->where('user_id', $user->id);
+}
+```
+
+```php
+// app/Mcp/Tools/ListInvoices.php
+protected function allows(User $user): bool { return $user->can('invoices.view'); }
+
+public function handle(Request $request): Response
+{
+    $amounts = $request->user()->can('invoices.view_amounts');
+
+    return Response::text(Invoice::visibleTo($request->user())->limit(50)->get()->map(fn (Invoice $invoice) => [
+        'id' => $invoice->id,
+        'number' => $invoice->number,
+        ...($amounts ? ['amount' => $invoice->amount] : []),
+    ])->toJson());
+}
+```
 
 ## Client
 
