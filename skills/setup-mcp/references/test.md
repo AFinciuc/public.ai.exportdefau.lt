@@ -11,8 +11,10 @@ Run it before changing anything and again at the end. It prints the numbers the 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 
-export async function connect(filters: Filters = { readOnly: false, toolsets: null }) {
-  const server = createMcpServer({ id: "audit", name: "audit" }, filters);
+const admin: Caller = { id: "audit", email: "audit@localhost", role: "admin" }; // a role that may use every tool
+
+export async function connect(filters: Filters = { readOnly: false, toolsets: null }, user = admin) {
+  const server = createMcpServer({ id: "audit", name: "audit", user }, filters);
   const client = new Client({ name: "audit", version: "0" });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(a), client.connect(b)]);
@@ -44,7 +46,7 @@ for (const t of tools) {
 }
 ```
 
-For Laravel, list the tools with `php artisan mcp:inspector mcp`, or post `tools/list` to the route with a test token, and run the same counts over the JSON.
+For Laravel, list the tools with `php artisan mcp:inspector mcp`, or post `tools/list` to the route with the token of a user who may use every tool, and run the same counts over the JSON.
 
 ## Integration test
 

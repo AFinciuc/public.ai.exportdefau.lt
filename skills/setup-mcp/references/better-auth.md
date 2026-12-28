@@ -51,10 +51,17 @@ export const mcpConnections = pgTable("mcp_connections", {
 
 ```ts
 // lib/auth/mcp.ts
-export async function activeMcpConnection(clientId: unknown, userId: unknown) {
+export type Caller = Pick<typeof user.$inferSelect, "id" | "email" | "role">; // role: the app's own column
+export type McpConnection = { id: string; name: string; user: Caller };
+
+export async function activeMcpConnection(clientId: unknown, userId: unknown): Promise<McpConnection | null> {
   if (typeof clientId !== "string" || typeof userId !== "string") return null;
   const [row] = await db
-    .select({ id: mcpConnections.id, name: mcpConnections.name, email: user.email })
+    .select({
+      id: mcpConnections.id,
+      name: mcpConnections.name,
+      user: { id: user.id, email: user.email, role: user.role },
+    })
     .from(mcpConnections)
     .innerJoin(user, eq(user.id, mcpConnections.userId))
     .where(and(
@@ -62,8 +69,8 @@ export async function activeMcpConnection(clientId: unknown, userId: unknown) {
       eq(mcpConnections.userId, userId),
       isNull(mcpConnections.revokedAt),
     ));
-  if (!row || !canUseMcp(row.email)) return null; // the app's own policy
-  return { id: row.id, name: row.name };
+  if (!row || !canUseMcp(row.user.email)) return null; // the app's own policy
+  return row;
 }
 
 /** Final: tokens stop working and the client's registration is disabled. */
@@ -131,10 +138,11 @@ type ToolDef = {
   name: string;
   toolset: Toolset;
   kind: Kind;
+  permission: Permission;           // checked by can(), the app's own policy
   enabled?: () => boolean;          // e.g. receipts only with storage configured
   description: string;              // < 250 characters
   input: z.ZodObject;               // z.strictObject: unknown keys are refused
-  run: (args: never) => Promise<unknown>;
+  run: (args: never, user: Caller) => Promise<unknown>; // rules about one record: check user here
 };
 
 export type Filters = { readOnly: boolean; toolsets: Toolset[] | null };
@@ -144,15 +152,16 @@ export function filtersFrom(url: URL): Filters {
   return { readOnly: url.searchParams.get("read_only") === "true", toolsets };
 }
 
-export function visibleTools(filters: Filters): ToolDef[] {
+export function visibleTools(user: Caller, filters: Filters): ToolDef[] {
   return TOOLS.filter((t) =>
+    can(user, t.permission) &&
     (t.enabled?.() ?? true) &&
     !(filters.readOnly && t.kind !== "read") &&
     (!filters.toolsets || filters.toolsets.includes(t.toolset)));
 }
 
 export function createMcpServer(connection: McpConnection, filters: Filters) {
-  const tools = visibleTools(filters);
+  const tools = visibleTools(connection.user, filters); // the rest isn't registered, so a call to it fails too
   const server = new McpServer(
     { name: "acme", version: "1.0.0" },
     { instructions: instructionsFor(tools) }, // names only these tools
@@ -171,7 +180,7 @@ export function createMcpServer(connection: McpConnection, filters: Filters) {
       },
       async (args) => {
         try {
-          const result = await tool.run(args as never);
+          const result = await tool.run(args as never, connection.user);
           if (tool.kind !== "read") {
             await logActivity({
               entityType: "connection",
@@ -193,6 +202,48 @@ export function createMcpServer(connection: McpConnection, filters: Filters) {
 `compact` drops nulls and internal fields, prints JSON without indentation, and cuts at 25k characters with a note that says which `offset` to ask for next.
 
 The SDK adds `$schema` and `execution` to each tool in `tools/list`. Strip them in a wrapped `tools/list` handler; the SDK refuses a second handler for the same method, so replace it on the underlying `server.server` before `connect`, and check the audit numbers after.
+
+## Roles with the admin plugin
+
+The admin plugin adds `role`, `banned` and `banExpires` to the user. Pass it the roles: `admin({ ac, roles })`.
+
+```ts
+// lib/auth/access.ts
+import { createAccessControl } from "better-auth/plugins/access";
+import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
+
+export const ac = createAccessControl({ ...defaultStatements, invoices: ["view", "view_amounts"] });
+export const roles = {
+  admin: ac.newRole({ ...adminAc.statements, invoices: ["view", "view_amounts"] }), // adminAc: may still manage users
+  viewer: ac.newRole({ invoices: ["view"] }),
+  user: ac.newRole({ invoices: [] }), // the default after sign-up
+};
+
+export type Permission = Parameters<typeof roles.admin.authorize>[0];
+
+// The documented auth.api.userHasPermission is async; authorize gives the same answer without it.
+export const can = (user: Caller, permission: Permission) =>
+  (user.role ?? "").split(",").some((r) => roles[r as keyof typeof roles]?.authorize(permission).success);
+```
+
+```ts
+// in the list_invoices tool
+permission: { invoices: ["view"] },
+run: async ({ limit }: { limit: number }, user) => {
+  const amounts = can(user, { invoices: ["view_amounts"] });
+  return { items: await db.select({
+    id: invoices.id,
+    number: invoices.number,
+    ...(amounts && { amount: invoices.amount }),
+  }).from(invoices).limit(limit) };
+},
+```
+
+Better Auth checks a ban only at sign-in, so a banned user's token keeps working. Add this to the `where` in `activeMcpConnection`:
+
+```ts
+or(isNull(user.banned), not(user.banned), lt(user.banExpires, new Date())),
+```
 
 ## Client
 
