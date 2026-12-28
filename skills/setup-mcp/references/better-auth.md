@@ -212,9 +212,9 @@ The admin plugin adds `role`, `banned` and `banExpires` to the user. Pass it the
 import { createAccessControl } from "better-auth/plugins/access";
 import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
 
-export const ac = createAccessControl({ ...defaultStatements, invoices: ["view", "view_amounts"] });
+export const ac = createAccessControl({ ...defaultStatements, invoices: ["view", "view_amounts", "view_all"] });
 export const roles = {
-  admin: ac.newRole({ ...adminAc.statements, invoices: ["view", "view_amounts"] }), // adminAc: may still manage users
+  admin: ac.newRole({ ...adminAc.statements, invoices: ["view", "view_amounts", "view_all"] }), // adminAc: may still manage users
   viewer: ac.newRole({ invoices: ["view"] }),
   user: ac.newRole({ invoices: [] }), // the default after sign-up
 };
@@ -227,6 +227,12 @@ export const can = (user: Caller, permission: Permission) =>
 ```
 
 ```ts
+// lib/invoices.ts — the app's own list page uses the same filter
+export const visibleTo = (user: Caller) =>
+  can(user, { invoices: ["view_all"] }) ? undefined : eq(invoices.userId, user.id); // undefined: every row
+```
+
+```ts
 // in the list_invoices tool
 permission: { invoices: ["view"] },
 run: async ({ limit }: { limit: number }, user) => {
@@ -235,7 +241,7 @@ run: async ({ limit }: { limit: number }, user) => {
     id: invoices.id,
     number: invoices.number,
     ...(amounts && { amount: invoices.amount }),
-  }).from(invoices).limit(limit) };
+  }).from(invoices).where(visibleTo(user)).limit(limit) };
 },
 ```
 
