@@ -18,6 +18,9 @@ The `User` model uses `Laravel\Passport\HasApiTokens` and implements `Laravel\Pa
 public function boot(): void
 {
     Passport::authorizationView(fn ($parameters) => view('mcp.authorize', $parameters));
+
+    // is_active and is_external are placeholders for the app's own rule
+    Gate::define('use-mcp', fn (User $user): bool => $user->is_active && ! $user->is_external);
 }
 ```
 
@@ -87,6 +90,7 @@ public function handle(Request $request, Closure $next): Response
 {
     $connection = AgentConnection::forToken($request->user()->token())->first();
     abort_unless($connection, 401); // revoked: the agent must consent again
+    abort_unless($request->user()->can('use-mcp'), 403); // inactive or external users
 
     if (! $connection->last_used_at?->gt(now()->subMinute())) {
         $connection->forceFill(['last_used_at' => now()])->saveQuietly();

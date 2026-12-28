@@ -15,7 +15,7 @@ The server lives inside the app, on one HTTP route, behind the app's own OAuth. 
 ## Steps
 
 1. **Measure.** For an existing server, run the audit in [references/test.md](references/test.md) and keep the numbers. With call logs, rank tools by use, error rate and retries over 30 days. For a new server, list the app's main workflows and map the smallest tool set that covers them.
-2. **Propose the tree.** Tools grouped by toolset, each marked read or write, with what was merged, renamed or dropped. Show the audit and the tree to the user before writing code.
+2. **Propose the tree.** Tools grouped by toolset, each marked read or write, with what was merged, renamed or dropped, and where the app enforces each tool's permission today. Show the audit and the tree to the user before writing code.
 3. **OAuth and connections.** Follow the stack's reference: auth plugin or Passport, the route, the consent screen that names the connection, the connections table, revoke.
 4. **Tools.** Build them by the requirements, one toolset per slice (`exportdefault-open:build-in-slices`).
 5. **Test.** The integration test in [references/test.md](references/test.md) fails first for each new tool, then passes.
@@ -25,7 +25,11 @@ The server lives inside the app, on one HTTP route, behind the app's own OAuth. 
 
 **OAuth, always.** Streamable HTTP with OAuth 2.1 and dynamic client registration, so `claude mcp add --transport http <name> <url>` works with only a browser consent. Never a static token, an API key, a token in the URL or a stdio server. The user names each connection on the consent screen; the app lists connections and revokes them. A revoke ends the tokens at once and is final: the agent must be added again.
 
-**Permissions in the app.** Each tool goes through the same policies as the app's pages. The token says who; the policy says what.
+**Permissions in the app.** Each tool goes through the same policies as the app's pages. The token says who; the policy says what. A check in route middleware, a controller, a screen or a form never runs on a tool call: move it into a policy or service that both call.
+
+- A rule about one record is checked once the argument is resolved. A list tool applies it to its query.
+- A field the caller may not see is left out of the result, totals included.
+- A deactivated or blocked user is refused on every request, not only at sign-in.
 
 **Recorded.** Every successful write is logged under the connection's name, with its input.
 
@@ -116,6 +120,7 @@ Any of these in an existing server: fix it before adding tools.
 
 - `claude mcp add --transport http` connects through the browser consent and nothing else.
 - A revoked connection gets 401 on its next call.
+- A caller without a permission is refused or gets less, and a deactivated caller is refused.
 - The audit shows under 25 tools, under 6k tokens, every description under 250 characters and every tool annotated.
 - The integration test covers every tool in `tools/list`, every filter mode, and unknown arguments.
 - Writes show up in the activity log under the connection name.

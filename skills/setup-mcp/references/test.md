@@ -105,14 +105,17 @@ for (const set of TOOLSETS) {
   }
 }
 
-// 5. Every successful write is logged under the connection.
-// 6. Cleanup: delete every row whose name starts with __check__.
+// 5. Per permission, with a caller who has it and one who hasn't: the tool list,
+//    the call, the rows and the fields. A deactivated caller is refused.
+
+// 6. Every successful write is logged under the connection.
+// 7. Cleanup: delete every row whose name starts with __check__.
 console.log("mcp-tools: ok");
 ```
 
 `queryCount` counts queries with the database driver's logger (Drizzle: a `logger` that increments a counter). `callWith` parses the JSON text and returns `{ error }` when `isError` is set.
 
-For Laravel, the same checks as a Pest test: `AppServer::actingAs($user)->tool(CreateInvoice::class, [...])->assertOk()`, `->assertHasErrors()` for unknown keys, and `DB::enableQueryLog()` for "before the backend". Read the tool list from the server class so a new tool without a case fails.
+For Laravel, the same checks as a Pest test: `AppServer::actingAs($user)->tool(CreateInvoice::class, [...])->assertOk()`, `->assertHasErrors()` for unknown keys, and `DB::enableQueryLog()` for "before the backend". Read the tool list from the server class so a new tool without a case fails. `actingAs()->tool()` skips the route middleware, so test a deactivated or revoked caller with a request to the route.
 
 ## Report
 
