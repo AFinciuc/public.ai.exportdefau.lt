@@ -10,20 +10,43 @@ description: >-
 
 # Set up an MCP server
 
-The server lives inside the app, on one HTTP route, behind the app's own OAuth. Stack code: [Better Auth](references/better-auth.md), [Laravel with Passport](references/laravel-passport.md). The test: [references/test.md](references/test.md).
+The server lives inside the app, on one HTTP route, behind the app's own OAuth. Stack code: [Better Auth](references/better-auth.md), [Laravel with Passport](references/laravel-passport.md). The test: [references/test.md](references/test.md). Where it runs: [references/hosting.md](references/hosting.md).
 
 ## Steps
 
-1. **Measure.** For an existing server, run the audit in [references/test.md](references/test.md) and keep the numbers. With call logs, rank tools by use, error rate and retries over 30 days. For a new server, list the app's main workflows and map the smallest tool set that covers them.
-2. **Propose the tree.** Tools grouped by toolset, each marked read or write, with what was merged, renamed or dropped, and where the app enforces each tool's permission today. Show the audit and the tree to the user before writing code.
-3. **OAuth and connections.** Follow the stack's reference: auth plugin or Passport, the route, the consent screen that names the connection, the connections table, revoke.
-4. **Tools.** Build them by the requirements, one toolset per slice (`exportdefault-open:build-in-slices`).
-5. **Test.** The integration test in [references/test.md](references/test.md) fails first for each new tool, then passes.
-6. **Numbers.** Print the audit again and report before and after.
+1. **Context.** Scan the repo, then ask the user what it can't tell you, as [Context](#context) describes. Done when every row there has an answer from the repo or the user.
+2. **Measure.** For an existing server, run the audit in [references/test.md](references/test.md) and keep the numbers. With call logs, rank tools by use, error rate and retries over 30 days. For a new server, list the app's main workflows and map the smallest tool set that covers them.
+3. **Propose the tree.** Tools grouped by toolset, each marked read or write, with what was merged, renamed or dropped, and where the app enforces each tool's permission today. Show the audit and the tree to the user before writing code.
+4. **OAuth and connections.** Follow the stack's reference: auth plugin or Passport, the route, the consent screen that names the connection, the connections table, revoke.
+5. **Tools.** Build them by the requirements, one toolset per slice (`exportdefault-open:build-in-slices`).
+6. **Test.** The integration test in [references/test.md](references/test.md) fails first for each new tool, then passes.
+7. **Numbers.** Print the audit again and report before and after.
+8. **Deploy.** Check the app's host against [references/hosting.md](references/hosting.md), then connect each client you support once.
+
+## Context
+
+The code in the references is an example. Fit it to the app: its models, roles, log, packages and host. Scan first, and ask only about what is still open, in one round, with a recommended answer per question. Never fill a gap with a guess.
+
+| What | Look in | Ask when the repo doesn't say |
+| --- | --- | --- |
+| Stack and versions | The lock file | Nothing |
+| Sign-in and existing OAuth | Auth config, routes, the user model | Which accounts may connect an agent? |
+| Permissions | Policies, gates, middleware, role seeds | Which fields and rows are sensitive, and who sees them? |
+| Deactivated and external users | The user model, middleware | May external users connect? |
+| Activity log | Models, migrations, packages | Where should a tool call be logged? |
+| Tools | Routes, services, the app's main screens | Which workflows come first, and is it read-only to start? |
+| Clients | Docs, existing MCP config | Which clients connect? This sets the redirect URLs. |
+| Token lifetimes and rate limits | Auth and rate limit config | Do the defaults in the reference fit? |
+| Host | Deploy config, CI, the example env file | Where does it run, and with which database, file storage and proxy? |
+
+Read the example env file, never the real one. Keep the answers out of the code comments, the commits and the PR when the repo is public: name no customer, person, host or internal system.
 
 ## Requirements
 
 **OAuth, always.** Streamable HTTP with OAuth 2.1 and dynamic client registration, so `claude mcp add --transport http <name> <url>` works with only a browser consent. Never a static token, an API key, a token in the URL or a stdio server. The user names each connection on the consent screen; the app lists connections and revokes them. A revoke ends the tokens at once and is final: the agent must be added again.
+
+- Registration accepts only the redirect URLs of the clients you support, never any URL.
+- Access tokens live an hour or less, refresh tokens weeks, not a year. Set both; don't trust the package's default.
 
 **Permissions in the app.** Each tool goes through the same policies as the app's pages. The token says who; the policy says what. A check in route middleware, a controller, a screen or a form never runs on a tool call: move it into a policy or service that both call.
 
@@ -83,6 +106,7 @@ Any of these in an existing server: fix it before adding tools.
 - Accepting any valid token without checking the connection still exists, so revoke does nothing until the token expires.
 - Revoke that deletes the row but leaves the refresh token, so the agent silently gets a new access token.
 - Unthrottled public client registration.
+- Registration that accepts any redirect URL. A stranger registers a client with a familiar name, and one click on Authorize sends the code to their site.
 - One shared "agent" user for every connection, so the log can't say who did what.
 
 **Permissions**
@@ -119,7 +143,8 @@ Any of these in an existing server: fix it before adding tools.
 ## Done
 
 - `claude mcp add --transport http` connects through the browser consent and nothing else.
-- A revoked connection gets 401 on its next call.
+- A client with an unknown redirect URL can't register.
+- A revoked connection gets 401 on its next call, and its refresh token is dead.
 - A caller without a permission is refused or gets less, and a deactivated caller is refused.
 - The audit shows under 25 tools, under 6k tokens, every description under 250 characters and every tool annotated.
 - The integration test covers every tool in `tools/list`, every filter mode, and unknown arguments.
